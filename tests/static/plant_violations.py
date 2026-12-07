@@ -16,6 +16,7 @@ and its .cache/ is copied so the plants do not re-download schemas.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,13 +40,24 @@ def main():
                             ignore=shutil.ignore_patterns(".git", "out"))
             path = os.path.join(work, fname)
             text = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-            if old not in text:
+            # An `old` that starts with "re:" is a regular expression and `new`
+            # its replacement, for a plant that must not depend on a value a
+            # dependency bump rewrites (a provider's version).
+            if old.startswith("re:"):
+                found = re.search(old[3:], text) is not None
+            else:
+                found = old in text
+            if not found:
                 print("  STALE   %-12s %s: the text it breaks is no longer in %s" % (check, what, fname))
                 stale += 1
                 continue
             # An empty `old` plants a new file, in a new directory if need be.
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            open(path, "w", encoding="utf-8").write(text.replace(old, new, 1))
+            if old.startswith("re:"):
+                planted = re.sub(old[3:], new, text, count=1)
+            else:
+                planted = text.replace(old, new, 1)
+            open(path, "w", encoding="utf-8").write(planted)
             checks = [check]
             r = subprocess.run([os.path.join(work, "scripts", "validate.sh")] + checks,
                                capture_output=True, text=True, cwd=work)
