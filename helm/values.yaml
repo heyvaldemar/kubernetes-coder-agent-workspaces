@@ -1,12 +1,12 @@
-# Values for Coder's Helm chart (charts.lock pins version 2.38.10 and its
+# Values for Coder's Helm chart (charts.lock pins version 2.39.5 and its
 # archive's sha256). Every setting below differs from the chart's default for
 # a reason written next to it. Flag names are from codersdk/deployment.go in
-# coder/coder at v2.38.10, not from memory.
+# coder/coder at v2.39.5, not from memory.
 coder:
   image:
     repo: ghcr.io/coder/coder
     # The chart writes repo:tag, so the digest rides on the tag.
-    tag: "v2.38.10@sha256:f94f80a3bcc002b9a4e32b551d18e5331a0b9c936e0663412e8a9894339e94cf"
+    tag: "v2.39.5@sha256:40fade40473a8a143d762f8ba0be07c0239be9932651f22046c0c0b21800552d"
     pullPolicy: IfNotPresent
 
   env:
